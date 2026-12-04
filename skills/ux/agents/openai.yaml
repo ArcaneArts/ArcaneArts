@@ -1,0 +1,6 @@
+interface:
+  display_name: "UX defaults"
+  short_description: "Fill gaps in UI design and interactions"
+  default_prompt: "Use $ux to fill the gaps in this interface without overriding the existing design rules."
+policy:
+  allow_implicit_invocation: true
