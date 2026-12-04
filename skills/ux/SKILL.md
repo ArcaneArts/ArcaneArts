@@ -38,10 +38,12 @@ Consult this skill before choosing UI components or layouts, even for a quick pr
 
 ### Taper blur at the edge
 
-- If a top bar already uses backdrop blur, carry it across the full width behind the controls and taper it to sharp content below. Keep the taper within the bar until content scrolls behind it. Then let it extend a short distance past the edge instead of adding a divider. Leave opaque bars alone. Don't add blur over a flat background just for decoration.
+- **Headers.** If a header uses backdrop blur, carry it across the full width behind the controls. When scroll content passes behind it, feather the blur downward past the header into sharp content. Don't replace the feather with a divider. Leave opaque headers alone.
+- **Mobile bottom tab bars.** When page content scrolls behind the tabs, blur it behind the full bar, including the bottom safe area, and feather upward into the page. If the layout keeps content clear of the bar, use the same flat fill as the shell instead of decorative blur.
+- **Mobile flyouts.** When the flyout's own content scrolls under a pinned header or footer, blur that content behind the controls. Feather down from the header and up from the footer. Treat the two edges independently so each feathers only while content runs underneath it. Sample the flyout's scroll content, not the dimmed page behind the flyout. Leave short, non-scrolling flyouts flat.
 - On macOS, when the app draws under the native title bar, extend that same background and blur behind the native title and traffic lights. The title bar and header should read as one continuous surface, not two strips with a seam. Reserve the platform's title-bar inset for controls and preserve native dragging and window controls. Don't fake the native chrome if the window doesn't support this layout.
 - Taper the blur radius, not just the opacity of one blurred layer. A masked, full-strength blur lets a sharp copy of the backdrop ghost through. Prefer a native progressive blur where available. Otherwise, overlapping masked layers can blend between nearby blur strengths, with the weakest blur reaching farthest. Use a theme-matched tint when the bar needs it for contrast; taper the tint with the blur.
-- Reuse the same treatment wherever intentional blur meets sharp content. Reverse the taper for a blurred bottom bar or direct it inward from a side panel. Keep the effect behind the controls and text, out of the hit area, and able to sample the intended backdrop. Measure the cost before repeating layered blur across a dense grid.
+- Reuse the same treatment wherever intentional blur meets sharp content. Fade toward the content and keep it sharp where nothing passes behind the bar. Keep the blur behind the controls and text, out of the hit area, and able to sample the intended backdrop. Measure the cost before repeating layered blur across a dense grid.
 
 ### Keep scrollbars quiet
 
@@ -72,6 +74,12 @@ Implement the dialog and flyout as the same interaction with the same fields, ac
 - At phone width, bottom-anchor and vertically shrink-wrap short flyouts, including destructive confirmations and single-field forms. They enter from the bottom and sit at the bottom of the visible viewport, allowing for the safe area. When the keyboard opens, move the flyout up to sit just above it. Never center a short flyout or stretch it to full height. If content doesn't fit, grow to the available height and scroll the content. An explicitly full-screen flyout reaches the top without an extra gap.
 - In a swipe-dismissible flyout, a downward drag first scrolls the content back to the top. Only once the content reaches the top should the flyout start following the drag.
 
+### Keep forms linear
+
+- Stack fields in one column. Keep the same reading and tab order on phones and wider screens. Extra width is room for breathing space, not a reason to put fields side by side.
+- Keep short forms on one step. If a longer form asks users to make several distinct decisions, split it into steps. Show one field or a small related group at a time, in the same dialog or flyout rather than opening a new overlay for each step.
+- Keep the overlay shell and action positions steady. Transition just the step content with a quick ease-out fade or short slide. With reduced motion, switch without movement or delay. Preserve entered values on Back, put focus at the start of the new step, and validate only the current step on Next. A multi-step form keeps its deliberate close behavior even if the current step shows only one field.
+
 ## Motion and feedback
 
 - Fade or fade up on entrance. Start around 250 ms for small pieces and 400 ms for larger ones. Use exponential ease-out for transitions. Honor reduced-motion preferences.
@@ -90,8 +98,9 @@ Implement the dialog and flyout as the same interaction with the same fields, ac
 For the UI you're changing, inspect the relevant widths and interaction states:
 
 - Look for stock divider lines or dialog outlines, forms that compete with the page's main task, metadata crowding out the heading, and sidebar footer copy that nobody needs to navigate.
-- Check blurred headers at rest and with high-contrast content scrolling underneath. Nearby content should stay sharp at rest; the scrolled edge should soften without ghosting. On macOS, check for a seam at the native title bar and verify its controls and drag area still work.
+- Check blurred headers, mobile tab bars, and both edges of scrolling flyouts at rest and with high-contrast content passing underneath. Look for a smooth taper without ghosting or a hard line. In flyouts, verify that each edge follows the sheet's scroll content independently. On macOS, check for a seam at the native title bar and verify its controls and drag area still work.
 - Check the page and nested scroll areas in light and dark themes where supported. The thumb should be easy to grab without a visible gutter. Verify keyboard scrolling and native touch indicators still work.
 - Check the bottom bar at rest, on hover, while pressed, and with keyboard focus. Selection should stay clear without a filled pill or a shift in size or position.
 - Test clicking outside a confirmation at wide width, then tapping outside and swiping down at phone width. Include destructive confirmations when present. Verify each gesture closes without making changes, and that the same gestures leave complex forms open. Check a short flyout above the keyboard when applicable.
+- Check form layout at phone and wider widths. In a stepped form, go forward and back to verify field values, focus, and stable action placement. Check reduced motion and confirm that a single-field step doesn't change the form's dismissal policy.
 - Check a short and a long group reveal where applicable. Look for flashes, a drawn-out tail, or hover movement that competes with the entrance. Verify ordinary updates don't replay it and reduced motion reveals everything immediately.
