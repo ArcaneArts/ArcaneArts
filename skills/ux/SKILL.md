@@ -1,6 +1,6 @@
 ---
 name: ux
-description: Use for any task that designs, builds, or changes a UI, including prototypes and small UI edits. Apply early to fill gaps in layout, navigation, styling, forms, and interactions. Follow explicit requirements and existing project rules first.
+description: Use for any task that designs, builds, or changes a UI, including prototypes and small UI edits. Apply early to fill gaps in layout, navigation, styling, motion, forms, and interactions. Follow explicit requirements and existing project rules first.
 ---
 
 # $ux
@@ -47,9 +47,16 @@ Implement the dialog and flyout as the same interaction with the same fields, ac
 
 ## Motion and feedback
 
-- Fade or fade-up UI entrances. Use about 250 ms or 400 ms as starting points and choose what feels right. Use exponential ease-out for transitions across the app and respect reduced-motion preferences.
+- Fade or fade up on entrance. Start around 250 ms for small pieces and 400 ms for larger ones. Use exponential ease-out for transitions. Honor reduced-motion preferences.
 - Give mobile tab switches, navigation, and actions like Confirm, OK, Send, and Done a subtle iOS-style haptic tick. Use a distinct confirmation haptic for successful completion. If haptics aren't available, skip them without adding a substitute effect.
 - Make toasts, notifications, and other nonblocking alerts float and blur what's underneath. Fade and slide them in and out. Stack concurrent notices and let people dismiss each one. Use the dialog or flyout for a blocking alert.
+
+### Stagger entrances by default
+
+- When a group enters, fade its sibling blocks upward in reading order, including large tiles and static or noninteractive cards. Treat each card or section as one unit. Don't cascade its labels and icons separately or pile up delays across nested groups. Keep persistent navigation and immediate feedback out of the queue.
+- Start the first item immediately and overlap the rest so the group reads as one wave. Start each item slightly below its resting position, about 10–12 px, with optional subtle scale from about 98%. A step of about 35 ms is a starting point, not a fixed rule. Cap the delay around 400 ms and start the remaining items together at the cap so even a long grid settles in under a second.
+- For a simple cascade, prefer a shared opt-in CSS pattern over per-item timers or a new motion dependency. Animate opacity and transform without shifting layout. Apply the starting pose during the delay so items don't flash first. Put entrance motion on an outer wrapper if hover or press transforms run inside it.
+- Play the wave when a group first appears or a view is genuinely re-entered. Keep item identities stable so refetches and ordinary re-renders don't replay the wave; newly inserted items can enter on their own. Don't delay access to controls. Show a focused item immediately, and skip both the motion and delays when reduced motion is on.
 
 ## Check the result
 
@@ -58,3 +65,4 @@ For the UI you're changing, inspect the relevant widths and interaction states:
 - Look for stock divider lines or dialog outlines, forms that compete with the page's main task, metadata crowding out the heading, and status text that doesn't say anything useful.
 - Check the bottom bar at rest, on hover, while pressed, and with keyboard focus. Selection should stay clear without a filled pill or a shift in size or position.
 - Open a short flyout at phone width and check it with the keyboard open when applicable. Exercise outside dismiss and swipe on a simple flow; verify they cancel without committing. Check that the same gestures leave complex forms open.
+- Check a short and a long group reveal where applicable. Look for flashes, a drawn-out tail, or hover movement that competes with the entrance. Verify ordinary updates don't replay it and reduced motion reveals everything immediately.
